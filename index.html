@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processador de Cartão de Ponto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f9fafb;
+            color: #111827;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #6b7280;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            padding: 1.5rem 1.5rem 0;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-description {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: 2fr 1fr;
+        }
+
+        .upload-zone {
+            border: 2px dashed #d1d5db;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .upload-zone:hover {
+            border-color: #9ca3af;
+        }
+
+        .upload-zone.drag-over {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+
+        .upload-zone.has-file {
+            border-color: #10b981;
+            background-color: #f0fdf4;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #d1d5db;
+            color: #374151;
+        }
+
+        .btn-outline:hover {
+            background-color: #f9fafb;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .error-card {
+            border: 1px solid #fecaca;
+            background-color: #fef2f2;
+            color: #dc2626;
+        }
+
+        .success-card {
+            border: 1px solid #bbf7d0;
+            background-color: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .table th {
+            background-color: #f9fafb;
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.875rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .table td {
+            padding: 0.75rem;
+            font-size: 0.875rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .table tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .table tr {
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .text-red {
+            color: #dc2626;
+        }
+
+        .text-orange {
+            color: #ea580c;
+        }
+
+        .text-green {
+            color: #16a34a;
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mt-2 {
+            margin-top: 0.5rem;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-cols-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Processador de Cartão de Ponto</h1>
+            <p>Importe arquivos PDF de espelho de ponto eletrônico e calcule automaticamente horas trabalhadas e extras</p>
+        </div>
+
+        <!-- Error Display -->
+        <div id="error-card" class="card error-card hidden">
+            <div class="card-content">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span>⚠️</span>
+                    <p id="error-message" class="font-medium"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-3">
+            <!-- Upload Section -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span>📤</span>
+                            Upload do Arquivo PDF
+                        </div>
+                        <div class="card-description">
+                            Arraste e solte o arquivo PDF do espelho de ponto ou clique para selecionar
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div id="upload-zone" class="upload-zone">
+                            <div id="upload-content">
+                                <div style="font-size: 3rem; margin-bottom: 1rem;">📄</div>
+                                <div>
+                                    <p style="font-size: 1.125rem; font-weight: 500; margin-bottom: 0.5rem;">Arraste o arquivo PDF aqui</p>
+                                    <p style="color: #6b7280;">ou</p>
+                                </div>
+                                <button class="btn btn-outline mt-2" onclick="document.getElementById('file-input').click()">
+                                    Selecionar Arquivo
+                                </button>
+                                <input type="file" id="file-input" accept=".pdf" style="display: none;">
+                            </div>
+                            <div id="file-info" class="hidden">
+                                <div style="font-size: 3rem; margin-bottom: 1rem; color: #16a34a;">✅</div>
+                                <div>
+                                    <p id="file-name" class="font-medium"></p>
+                                    <p id="file-size" style="font-size: 0.875rem; color: #6b7280;"></p>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                                    <button id="process-btn" class="btn btn-primary" style="flex: 1;">Processar Arquivo</button>
+                                    <button id="clear-btn" class="btn btn-outline">Limpar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div id="results-card" class="card hidden">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span>🧮</span>
+                            Dados Processados
+                            <span style="color: #16a34a; margin-left: auto;">✅</span>
+                        </div>
+                        <div id="employee-info" class="card-description"></div>
+                    </div>
+                    <div class="card-content">
+                        <div class="stats-grid">
+                            <div class="card stat-card">
+                                <div style="font-size: 2rem; color: #3b82f6; margin-bottom: 0.5rem;">🕐</div>
+                                <div id="total-worked" class="stat-value">0h 0min</div>
+                                <div class="stat-label">Total Trabalhado</div>
+                            </div>
+                            <div class="card stat-card">
+                                <div style="font-size: 2rem; color: #ea580c; margin-bottom: 0.5rem;">⏰</div>
+                                <div id="total-overtime" class="stat-value">0h 0min</div>
+                                <div class="stat-label">Horas Extras</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-medium mb-2">Detalhamento Diário (<span id="days-count">0</span> dias)</h4>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Entrada 1</th>
+                                        <th>Saída 1</th>
+                                        <th>Entrada 2</th>
+                                        <th>Saída 2</th>
+                                        <th>Trabalhado</th>
+                                        <th>Extras</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="timecard-table">
+                                </tbody>
+                            </table>
+                            <p style="font-size: 0.75rem; color: #6b7280; margin-top: 0.5rem;">
+                                💡 Clique em qualquer linha para editar os horários manualmente
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Configuration Panel -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span>⚙️</span>
+                            Configurações
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div>
+                            <h4 class="font-medium mb-2">Horas por Dia da Semana</h4>
+                            <div style="font-size: 0.875rem; color: #6b7280;">
+                                <p>Segunda a Sexta: <span id="weekday-hours">8</span>h</p>
+                                <p>Sábado: <span id="saturday-hours">4</span>h</p>
+                                <p>Domingo: <span id="sunday-hours">0</span>h</p>
+                            </div>
+                        </div>
+                        <button id="config-btn" class="btn btn-outline btn-sm btn-full mt-2">
+                            Editar Configurações
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Export Options -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span>💾</span>
+                            Exportar Relatório
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <button id="export-pdf-btn" class="btn btn-outline btn-sm btn-full" disabled>
+                                Exportar PDF
+                            </button>
+                            <button id="export-txt-btn" class="btn btn-outline btn-sm btn-full" disabled>
+                                Exportar TXT
+                            </button>
+                        </div>
+                        <p id="export-status" class="hidden" style="font-size: 0.75rem; color: #6b7280; margin-top: 0.5rem;">
+                            Relatórios prontos para exportação
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Configuration Modal -->
+    <div id="config-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Configurações de Trabalho</h3>
+                <button class="close-btn" onclick="closeConfigModal()">&times;</button>
+            </div>
+            <div>
+                <div class="form-group">
+                    <label class="form-label">Horas de Trabalho por Dia</label>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Segunda a Sexta</label>
+                        <input type="number" id="config-weekday" class="form-input" min="0" max="24" step="0.5" value="8">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sábado</label>
+                        <input type="number" id="config-saturday" class="form-input" min="0" max="24" step="0.5" value="4">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Domingo</label>
+                    <input type="number" id="config-sunday" class="form-input" min="0" max="24" step="0.5" value="0">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeConfigModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveConfig()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Entry Modal -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Editar Registro - <span id="edit-date"></span></h3>
+                <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Entrada 1</label>
+                        <input type="time" id="edit-entry1" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Saída 1</label>
+                        <input type="time" id="edit-exit1" class="form-input">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Entrada 2</label>
+                        <input type="time" id="edit-entry2" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Saída 2</label>
+                        <input type="time" id="edit-exit2" class="form-input">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Desconto de Almoço (minutos)</label>
+                    <input type="number" id="edit-lunch" class="form-input" min="0" max="120" value="0" placeholder="Ex: 30 para 30 minutos">
+                    <small style="color: #6b7280; font-size: 0.75rem;">Tempo a ser descontado das horas trabalhadas</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Observações</label>
+                    <input type="text" id="edit-obs" class="form-input" placeholder="Ex: FALTA DE ENERGIA">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeEditModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveEditedEntry()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let uploadedFile = null;
+        let timecardData = null;
+        let workConfig = {
+            monday: 8, tuesday: 8, wednesday: 8, thursday: 8, friday: 8,
+            saturday: 4, sunday: 0
+        };
+        let currentEditingEntry = null;
+
+        // Utility functions
+        function minutesToDisplay(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = Math.round(minutes % 60);
+            return `${hours}h ${mins}min`;
+        }
+
+        function timeToMinutes(timeStr) {
+            if (!timeStr || timeStr === '00:00') return 0;
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            return hours * 60 + minutes;
+        }
+
+        function minutesToTime(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+        }
+
+        function getDayOfWeek(dateStr) {
+            const [day, month, year] = dateStr.split('/').map(Number);
+            const date = new Date(year, month - 1, day);
+            return date.getDay(); // 0 = Sunday, 1 = Monday, etc.
+        }
+
+        function getWorkHoursForDay(dayOfWeek) {
+            const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            return workConfig[days[dayOfWeek]] || 0;
+        }
+
+        function showError(message) {
+            document.getElementById('error-message').textContent = message;
+            document.getElementById('error-card').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('error-card').classList.add('hidden');
+            }, 5000);
+        }
+
+        function hideError() {
+            document.getElementById('error-card').classList.add('hidden');
+        }
+
+        // File handling
+        function setupFileHandling() {
+            const uploadZone = document.getElementById('upload-zone');
+            const fileInput = document.getElementById('file-input');
+
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('drag-over');
+            });
+
+            uploadZone.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('drag-over');
+            });
+
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('drag-over');
+                const file = e.dataTransfer.files[0];
+                handleFileSelect(file);
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                handleFileSelect(file);
+                e.target.value = '';
+            });
+
+            document.getElementById('process-btn').addEventListener('click', processFile);
+            document.getElementById('clear-btn').addEventListener('click', clearData);
+        }
+
+        function handleFileSelect(file) {
+            if (!file) return;
+            
+            if (file.type !== 'application/pdf') {
+                showError('Por favor, selecione apenas arquivos PDF.');
+                return;
+            }
+
+            uploadedFile = file;
+            hideError();
+            
+            document.getElementById('upload-content').classList.add('hidden');
+            document.getElementById('file-info').classList.remove('hidden');
+            document.getElementById('upload-zone').classList.add('has-file');
+            
+            document.getElementById('file-name').textContent = file.name;
+            document.getElementById('file-size').textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+        }
+
+        function clearData() {
+            uploadedFile = null;
+            timecardData = null;
+            
+            document.getElementById('upload-content').classList.remove('hidden');
+            document.getElementById('file-info').classList.add('hidden');
+            document.getElementById('upload-zone').classList.remove('has-file');
+            document.getElementById('results-card').classList.add('hidden');
+            
+            document.getElementById('export-pdf-btn').disabled = true;
+            document.getElementById('export-txt-btn').disabled = true;
+            document.getElementById('export-status').classList.add('hidden');
+            
+            hideError();
+        }
+
+        async function processFile() {
+            if (!uploadedFile) return;
+
+            const processBtn = document.getElementById('process-btn');
+            processBtn.textContent = 'Processando...';
+            processBtn.disabled = true;
+
+            try {
+                // Simulate processing time
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                // Mock data for demonstration
+                const mockText = `
+                    PREFEITURA MUNICIPAL DE PIMENTA BUENO
+                    Trabalhador: JACSON SILVA DE JESUS
+                    Matrícula: 704670-2
+                    Cargo: 0193-DIRETOR DE CENTRAL
+                    Período de 01/07/2025 à 31/07/2025
+                    
+                    01/07/2025 TER 07:16 13:31 18:25 21:50
+                    02/07/2025 QUA 07:09 17:19 00:00 00:00
+                    03/07/2025 QUI 07:05 00:00 00:00 00:00 FALTA DE ENERGIA
+                    15/07/2025 TER 07:03 13:00 18:35 20:39
+                    23/07/2025 QUA 07:17 19:50 00:00 00:00
+                    29/07/2025 TER 07:20 17:37 00:00 00:00
+                `;
+
+                timecardData = parseTimecardText(mockText);
+                displayResults();
+
+            } catch (error) {
+                showError('Erro ao processar o arquivo PDF.');
+                console.error(error);
+            } finally {
+                processBtn.textContent = 'Processar Arquivo';
+                processBtn.disabled = false;
+            }
+        }
+
+        function parseTimecardText(text) {
+            const lines = text.split('\n').map(line => line.trim()).filter(line => line);
+            
+            let employee = '';
+            let period = '';
+            const entries = [];
+
+            for (const line of lines) {
+                if (line.includes('Trabalhador:')) {
+                    employee = line.split('Trabalhador:')[1].trim();
+                } else if (line.includes('Período de')) {
+                    period = line.split('Período de')[1].trim();
+                } else if (line.match(/^\d{2}\/\d{2}\/\d{4}/)) {
+                    const parts = line.split(/\s+/);
+                    if (parts.length >= 6) {
+                        const date = parts[0];
+                        const entry1 = parts[2] !== '00:00' ? parts[2] : '';
+                        const exit1 = parts[3] !== '00:00' ? parts[3] : '';
+                        const entry2 = parts[4] !== '00:00' ? parts[4] : '';
+                        const exit2 = parts[5] !== '00:00' ? parts[5] : '';
+                        const obs = parts.slice(6).join(' ');
+
+                        const entry = {
+                            date,
+                            entry1: entry1 || '00:00',
+                            exit1: exit1 || '00:00',
+                            entry2: entry2 || '00:00',
+                            exit2: exit2 || '00:00',
+                            obs: obs || '',
+                            lunchBreak: 0
+                        };
+
+                        // Calculate worked hours and overtime
+                        calculateEntryHours(entry);
+                        entries.push(entry);
+                    }
+                }
+            }
+
+            const totalWorkedHours = entries.reduce((sum, entry) => sum + entry.workedHours, 0);
+            const totalOvertime = entries.reduce((sum, entry) => sum + entry.overtime, 0);
+
+            return {
+                employee: employee || 'Funcionário',
+                period: period || 'Período não informado',
+                entries,
+                totalWorkedHours,
+                totalOvertime
+            };
+        }
+
+        function calculateEntryHours(entry) {
+            let totalMinutes = 0;
+
+            // Calculate first period
+            if (entry.entry1 !== '00:00' && entry.exit1 !== '00:00') {
+                const start1 = timeToMinutes(entry.entry1);
+                const end1 = timeToMinutes(entry.exit1);
+                totalMinutes += end1 - start1;
+            }
+
+            // Calculate second period
+            if (entry.entry2 !== '00:00' && entry.exit2 !== '00:00') {
+                const start2 = timeToMinutes(entry.entry2);
+                const end2 = timeToMinutes(entry.exit2);
+                totalMinutes += end2 - start2;
+            }
+
+            // Subtract lunch break
+            totalMinutes -= entry.lunchBreak || 0;
+
+            const workedHours = Math.max(0, totalMinutes / 60);
+            const dayOfWeek = getDayOfWeek(entry.date);
+            const expectedHours = getWorkHoursForDay(dayOfWeek);
+            const overtime = Math.max(0, workedHours - expectedHours);
+
+            entry.workedHours = workedHours;
+            entry.overtime = overtime;
+        }
+
+        function displayResults() {
+            if (!timecardData) return;
+
+            document.getElementById('results-card').classList.remove('hidden');
+            document.getElementById('employee-info').textContent = `${timecardData.employee} | ${timecardData.period}`;
+            
+            document.getElementById('total-worked').textContent = minutesToDisplay(timecardData.totalWorkedHours * 60);
+            document.getElementById('total-overtime').textContent = minutesToDisplay(timecardData.totalOvertime * 60);
+            document.getElementById('days-count').textContent = timecardData.entries.length;
+
+            const tableBody = document.getElementById('timecard-table');
+            tableBody.innerHTML = '';
+
+            timecardData.entries.slice(0, 10).forEach((entry, index) => {
+                const row = document.createElement('tr');
+                row.onclick = () => editEntry(entry);
+                row.title = 'Clique para editar este registro';
+
+                row.innerHTML = `
+                    <td>${entry.date} <span style="opacity: 0; color: #3b82f6; font-size: 0.75rem;">✏️</span></td>
+                    <td>${entry.entry1 !== '00:00' ? entry.entry1 : '-'}</td>
+                    <td class="${entry.exit1 === '00:00' ? 'text-red font-medium' : ''}">${entry.exit1 !== '00:00' ? entry.exit1 : 'Faltando'}</td>
+                    <td>${entry.entry2 !== '00:00' ? entry.entry2 : '-'}</td>
+                    <td>${entry.exit2 !== '00:00' ? entry.exit2 : '-'}</td>
+                    <td>${minutesToDisplay(entry.workedHours * 60)}</td>
+                    <td class="${entry.overtime > 0 ? 'text-orange font-medium' : ''}">${entry.overtime > 0 ? minutesToDisplay(entry.overtime * 60) : '-'}</td>
+                `;
+
+                row.addEventListener('mouseenter', () => {
+                    row.querySelector('span').style.opacity = '1';
+                });
+                row.addEventListener('mouseleave', () => {
+                    row.querySelector('span').style.opacity = '0';
+                });
+
+                tableBody.appendChild(row);
+            });
+
+            if (timecardData.entries.length > 10) {
+                const moreRow = document.createElement('tr');
+                moreRow.innerHTML = `<td colspan="7" class="text-center" style="color: #6b7280;">... e mais ${timecardData.entries.length - 10} dias</td>`;
+                tableBody.appendChild(moreRow);
+            }
+
+            document.getElementById('export-pdf-btn').disabled = false;
+            document.getElementById('export-txt-btn').disabled = false;
+            document.getElementById('export-status').classList.remove('hidden');
+        }
+
+        // Configuration modal
+        function openConfigModal() {
+            document.getElementById('config-weekday').value = workConfig.monday;
+            document.getElementById('config-saturday').value = workConfig.saturday;
+            document.getElementById('config-sunday').value = workConfig.sunday;
+            document.getElementById('config-modal').classList.add('show');
+        }
+
+        function closeConfigModal() {
+            document.getElementById('config-modal').classList.remove('show');
+        }
+
+        function saveConfig() {
+            workConfig.monday = workConfig.tuesday = workConfig.wednesday = 
+            workConfig.thursday = workConfig.friday = parseFloat(document.getElementById('config-weekday').value);
+            workConfig.saturday = parseFloat(document.getElementById('config-saturday').value);
+            workConfig.sunday = parseFloat(document.getElementById('config-sunday').value);
+
+            document.getElementById('weekday-hours').textContent = workConfig.monday;
+            document.getElementById('saturday-hours').textContent = workConfig.saturday;
+            document.getElementById('sunday-hours').textContent = workConfig.sunday;
+
+            // Recalculate if data exists
+            if (timecardData) {
+                timecardData.entries.forEach(calculateEntryHours);
+                timecardData.totalWorkedHours = timecardData.entries.reduce((sum, entry) => sum + entry.workedHours, 0);
+                timecardData.totalOvertime = timecardData.entries.reduce((sum, entry) => sum + entry.overtime, 0);
+                displayResults();
+            }
+
+            closeConfigModal();
+        }
+
+        // Edit entry modal
+        function editEntry(entry) {
+            currentEditingEntry = entry;
+            document.getElementById('edit-date').textContent = entry.date;
+            document.getElementById('edit-entry1').value = entry.entry1 !== '00:00' ? entry.entry1 : '';
+            document.getElementById('edit-exit1').value = entry.exit1 !== '00:00' ? entry.exit1 : '';
+            document.getElementById('edit-entry2').value = entry.entry2 !== '00:00' ? entry.entry2 : '';
+            document.getElementById('edit-exit2').value = entry.exit2 !== '00:00' ? entry.exit2 : '';
+            document.getElementById('edit-lunch').value = entry.lunchBreak || 0;
+            document.getElementById('edit-obs').value = entry.obs || '';
+            document.getElementById('edit-modal').classList.add('show');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.remove('show');
+            currentEditingEntry = null;
+        }
+
+        function saveEditedEntry() {
+            if (!currentEditingEntry) return;
+
+            currentEditingEntry.entry1 = document.getElementById('edit-entry1').value || '00:00';
+            currentEditingEntry.exit1 = document.getElementById('edit-exit1').value || '00:00';
+            currentEditingEntry.entry2 = document.getElementById('edit-entry2').value || '00:00';
+            currentEditingEntry.exit2 = document.getElementById('edit-exit2').value || '00:00';
+            currentEditingEntry.lunchBreak = parseInt(document.getElementById('edit-lunch').value) || 0;
+            currentEditingEntry.obs = document.getElementById('edit-obs').value || '';
+
+            calculateEntryHours(currentEditingEntry);
+
+            // Recalculate totals
+            timecardData.totalWorkedHours = timecardData.entries.reduce((sum, entry) => sum + entry.workedHours, 0);
+            timecardData.totalOvertime = timecardData.entries.reduce((sum, entry) => sum + entry.overtime, 0);
+
+            displayResults();
+            closeEditModal();
+        }
+
+        // Export functions
+        function exportTxt() {
+            if (!timecardData) return;
+
+            let content = `RELATÓRIO DE PONTO ELETRÔNICO\n`;
+            content += `=====================================\n\n`;
+            content += `Funcionário: ${timecardData.employee}\n`;
+            content += `Período: ${timecardData.period}\n`;
+            content += `Data de Geração: ${new Date().toLocaleDateString('pt-BR')}\n\n`;
+            
+            content += `RESUMO:\n`;
+            content += `Total de Horas Trabalhadas: ${minutesToDisplay(timecardData.totalWorkedHours * 60)}\n`;
+            content += `Total de Horas Extras: ${minutesToDisplay(timecardData.totalOvertime * 60)}\n\n`;
+            
+            content += `DETALHAMENTO DIÁRIO:\n`;
+            content += `=====================================\n`;
+            content += `Data       | Ent.1 | Saí.1 | Ent.2 | Saí.2 | Trabalhado | Extras   | Obs.\n`;
+            content += `-----------|-------|-------|-------|-------|------------|----------|----------\n`;
+            
+            timecardData.entries.forEach(entry => {
+                const worked = minutesToDisplay(entry.workedHours * 60);
+                const overtime = entry.overtime > 0 ? minutesToDisplay(entry.overtime * 60) : '-';
+                const lunch = entry.lunchBreak > 0 ? ` (Almoço: ${entry.lunchBreak}min)` : '';
+                
+                content += `${entry.date} | ${entry.entry1} | ${entry.exit1} | ${entry.entry2} | ${entry.exit2} | ${worked.padEnd(10)} | ${overtime.padEnd(8)} | ${entry.obs}${lunch}\n`;
+            });
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `relatorio_ponto_${timecardData.employee.replace(/\s+/g, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportPdf() {
+            if (!timecardData) return;
+
+            const printWindow = window.open('', '_blank');
+            let content = `
+                <html>
+                <head>
+                    <title>Relatório de Ponto</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        .header { text-align: center; margin-bottom: 30px; }
+                        .info { margin-bottom: 20px; }
+                        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 12px; }
+                        th { background-color: #f2f2f2; font-weight: bold; }
+                        .summary { display: flex; justify-content: space-around; margin: 20px 0; }
+                        .summary div { text-align: center; }
+                        .summary .value { font-size: 18px; font-weight: bold; color: #333; }
+                        .summary .label { font-size: 12px; color: #666; }
+                        @media print { body { margin: 0; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>RELATÓRIO DE PONTO ELETRÔNICO</h1>
+                        <p>Prefeitura Municipal de Pimenta Bueno</p>
+                    </div>
+                    
+                    <div class="info">
+                        <p><strong>Funcionário:</strong> ${timecardData.employee}</p>
+                        <p><strong>Período:</strong> ${timecardData.period}</p>
+                        <p><strong>Data de Geração:</strong> ${new Date().toLocaleDateString('pt-BR')}</p>
+                    </div>
+                    
+                    <div class="summary">
+                        <div>
+                            <div class="value">${minutesToDisplay(timecardData.totalWorkedHours * 60)}</div>
+                            <div class="label">Total Trabalhado</div>
+                        </div>
+                        <div>
+                            <div class="value">${minutesToDisplay(timecardData.totalOvertime * 60)}</div>
+                            <div class="label">Horas Extras</div>
+                        </div>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Entrada 1</th>
+                                <th>Saída 1</th>
+                                <th>Entrada 2</th>
+                                <th>Saída 2</th>
+                                <th>Trabalhado</th>
+                                <th>Extras</th>
+                                <th>Observações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            timecardData.entries.forEach(entry => {
+                const worked = minutesToDisplay(entry.workedHours * 60);
+                const overtime = entry.overtime > 0 ? minutesToDisplay(entry.overtime * 60) : '-';
+                const lunch = entry.lunchBreak > 0 ? ` (Almoço: ${entry.lunchBreak}min)` : '';
+                
+                content += `
+                    <tr>
+                        <td>${entry.date}</td>
+                        <td>${entry.entry1 !== '00:00' ? entry.entry1 : '-'}</td>
+                        <td>${entry.exit1 !== '00:00' ? entry.exit1 : '-'}</td>
+                        <td>${entry.entry2 !== '00:00' ? entry.entry2 : '-'}</td>
+                        <td>${entry.exit2 !== '00:00' ? entry.exit2 : '-'}</td>
+                        <td>${worked}</td>
+                        <td>${overtime}</td>
+                        <td>${entry.obs}${lunch}</td>
+                    </tr>
+                `;
+            });
+
+            content += `
+                        </tbody>
+                    </table>
+                    
+                    <div style="margin-top: 40px; text-align: center;">
+                        <p>_________________________________</p>
+                        <p>Assinatura do Funcionário</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            printWindow.document.write(content);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            setupFileHandling();
+            
+            document.getElementById('config-btn').addEventListener('click', openConfigModal);
+            document.getElementById('export-txt-btn').addEventListener('click', exportTxt);
+            document.getElementById('export-pdf-btn').addEventListener('click', exportPdf);
+
+            // Close modals when clicking outside
+            document.getElementById('config-modal').addEventListener('click', function(e) {
+                if (e.target === this) closeConfigModal();
+            });
+            
+            document.getElementById('edit-modal').addEventListener('click', function(e) {
+                if (e.target === this) closeEditModal();
+            });
+        });
+    </script>
+</body>
+</html>
